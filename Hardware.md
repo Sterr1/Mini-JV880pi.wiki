@@ -1,0 +1,2 @@
+Hardware of Mini-JV880pi (as base of software) use [MiniDexed hardware](https://github.com/probonopd/MiniDexed/wiki/Hardware)
+Displays, buttons, encoder, serial MIDI port, USB midi connection fully compatible. 
