@@ -16,38 +16,30 @@ Configures the sound device.
 SampleRate=32000
 ```
 * `SampleRate` is best left at its default. Do not change it, because samplerate is set at the hardware level in the original Mini-JV880 synthesizer. Maybe in the future, oversampling will be done, and this parameter will be changed.
-
+```
 #ChunkSize=256
 DACI2CAddress=0
 ChannelsSwapped=0
-# Engine Type ( 1=Modern ; 2=Mark I ; 3=OPL )
-EngineType=1
+```
+* `ChunkSize` is best left at its default
+* `DACI2CAddress` can be `0` or the i2c address of your i2s DAC (some DACs are using i2c in addition to i2s for control). Leaving it at `0` will try to autodetect well-known DACs. Note that when entering an i2c address, you can use a decimal number or a hexadecimal number prefixed with `0x`
+* `ChannelsSwapped` can be set to `1` if you encounter the left and right stereo channel being swapped. Some hardware is (wrongly) swapping stereo channels
 
-# MIDI
+### MIDI
+```
 MIDIBaudRate=31250
-#MIDIThru=umidi1,ttyS1
-IgnoreAllNotesOff=0
-MIDIAutoVoiceDumpOnPC=0
-HeaderlessSysExVoices=0
-# Program Change enable
-#   0 = Ignore all Program Change messages.
-#   1 = Respond to Program Change messages.
-MIDIRXProgramChange=1
-# Program Change mode
-#   0 = Only recognise Program Change 0-31.
-#   1 = Support 0-127 across four consecutive banks.
-# NB: Only relevant if PerformanceSelectChannel=0
-ExpandPCAcrossBanks=1
-# Program Change action:
-#   0 = Program Change messages select voices on the channel associated with each TG.
-#   1-16 = Program Change messages on this channel select performances.
-#   >16 = Program Change messages on ANY channel select performances.
-# NB: In performance mode, all Program Change messages on other channels are ignored.
-PerformanceSelectChannel=0
+```
+Configures MIDI settings.
 
+* `MIDIBaudRate` determines the speed of the MIDI bus. Should normally be left at `31250`
+
+### LCD
+```
 # Any LCD present ?
 LCDEnabled=1
-
+```
+If LCD present, set to 1, else 0
+```
 # HD44780 LCD
 LCDPinEnable=17
 LCDPinRegisterSelect=4
@@ -57,7 +49,26 @@ LCDPinData5=23
 LCDPinData6=24
 LCDPinData7=25
 LCDI2CAddress=0x00
+```
+Configures the pinout for the optional HD44780 LCD.
 
+To use a HD44780 device with __i2c__ (requiring only 4 wires instead of many), set
+
+```
+LCDEnabled=1
+LCDI2CAddress=0x27
+```
+
+In this case, all other values in this section will be ignored.
+
+To use a HD44780 device __without i2c__ (requiring more wires but faster), set
+```
+LCDI2CAddress=0x00
+```
+In this case, all other values in this section will be used.
+
+### SSD1306/SSD1305 OLED displays
+```
 # SSD1306 LCD
 # For a 128x32 display, set LCDColumns=20; LCDRows=2
 # For a 128x64 display, set LCDColumns=20; LCDRows=4
@@ -67,8 +78,30 @@ SSD1306LCDWidth=132
 SSD1306LCDHeight=32
 SSD1306LCDRotate=1
 SSD1306LCDMirror=0
+```
+Configures the optional SSD1306 and SSD1305 based OLED (may be 1309, but not tested). 128x32 and 128x64 display modules with i2c can be used, but currently only 128x32 pixels are used for text mode; contributions to graphically display the selected alogrithm would be very welcome.
 
-# ST7789 LCD
+* If you use a SSD1306/5 based OLED, set `SSD1306LCDI2CAddress` to the i2c address of the particular module, usually `0x3c`
+* For a 128x32 display, set `LCDColumns=20` and `LCDRows=2`
+* For a 128x64 display, set `LCDColumns=20` and `LCDRows=4`
+
+The screen of the original synthesizer contains 24 characters in 2 lines. Therefore, when using a display with a width of 20 characters (usually HD44780, SSD1306/5), some characters will be cut off. Usually this concerns spaces and the last characters. Unfortunately, this is the only method to convert the image from the original synthesizer. Maybe using a large display such as ST7789 can fix the situation, but for now the display output will be like this.
+
+
+If you use **SSD1305** display, you must set 
+```
+SSD1306LCDWidth=132
+```
+In the SSD1305 display controller, the internal architecture contains 132 horizontal cells and slightly different controls. Although the screen itself is usually 128x32 or 128x64 pixels. Therefore, if you specify this parameter 132, the SD1305 display driver will be used, if you specify 128, the SSD1306 display driver will be used.
+
+If you use a SSD1306 based display, you can rotate and mirror the display in the following ways:
+
+* To rotate the display by 180 degrees, set `SSD1306LCDRotate=1`
+* To mirror the display along the short axis, set `SSD1306LCDMirror=1`
+* To mirror the display along the long axis, set both `SSD1306LCDMirror=1` and `SSD1306LCDRotate=1`
+
+### ST7789 TFT LCD
+```
 # SPIBus=0 for any RPi (GPIO 10,11,8,7).
 #     Note: Leave blank (default) if no SPI device required.
 # Select=0|1 for CE0 or CE1
@@ -88,11 +121,22 @@ ST7789Width=240
 ST7789Height=240
 ST7789Rotation=0
 ST7789SmallFont=0
+```
+There is some support for ST7789 based graphical displays.  On a Raspberry Pi the default SPI bus (0) uses GPIO 10 and 11.  SPI GPIO pin 9 (MISO) is not required.  One of the chip select pins (0 or 1) should be configured.  For the default SPI bus (0) these are on GPIO 8 and 7.
 
-# Default is 16x2 display (e.g. HD44780)
-LCDColumns=20
+On a Raspberry Pi 4 or above there are additional SPI bus and pin options ([more here](https://www.raspberrypi.com/documentation/computers/raspberry-pi.html#spi-overview)).
+
+To fully control a ST7789 display also requires a data pin.  Some displays also include options for a reset pin and pin to control the backlight.
+
+The other options (width, height, rotation) should be set for the display.  SmallFont can be enabled if the display is relatively low resolution, but for displays of 240 pixels or higher is not recommended.
+
+For a 240 pixel display without SmallFonts, the display will only support 15 columns:
+```
+LCDColumns=15
 LCDRows=2
-
+```
+### Buttons
+```
 # GPIO Button Navigation
 #  Any buttons set to 0 will be ignored
 ButtonPinPreview=
@@ -123,16 +167,21 @@ ButtonPinCompare=
 ButtonActionCompare=
 ButtonPinEnter=11
 ButtonActionEnter=click
-
+```
+This section configures which pins are used for buttons, and which actions are triggered by which button actions (click, double-click, long-press). By default, the only button being used is the button that is built into the rotary encoder. Pins not used for buttons are set to `0` (disabled). `ButtonPinShortcut` defines the pin that is used for rotating the rotary encoder knob while the button is pressed. Probably you will want the button that is built into the rotary encoder to be used for shortcuts.
 # Timeouts in milliseconds for double click and long press
+```
 DoubleClickTimeout=400
 LongPressTimeout=400
-
+```
+```
 # KY-040 Rotary Encoder
 EncoderEnabled=1
 EncoderPinClock=10
 EncoderPinData=9
-
+```
+```
 # Debug
 MIDIDumpEnabled=0
-ProfileEnabled=0`
+ProfileEnabled=0
+```
