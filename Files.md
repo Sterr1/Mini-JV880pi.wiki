@@ -92,7 +92,7 @@ If you use **SSD1305** display, you must set
 ```
 SSD1306LCDWidth=132
 ```
-In the SSD1305 display controller, the internal architecture contains 132 horizontal cells and slightly different controls. Although the screen itself is usually 128x32 or 128x64 pixels. Therefore, if you specify this parameter 132, the SD1305 display driver will be used, if you specify 128, the SSD1306 display driver will be used.
+In the SSD1305 display controller the internal architecture contains 132 horizontal cells and slightly different controls. Although the screen itself is usually 128x32 or 128x64 pixels. Therefore, if you specify this parameter 132, the SD1305 display driver will be used, if you specify 128, the SSD1306 display driver will be used.
 
 If you use a SSD1306 based display, you can rotate and mirror the display in the following ways:
 
@@ -139,25 +139,25 @@ LCDRows=2
 ```
 # GPIO Button Navigation
 #  Any buttons set to 0 will be ignored
-ButtonPinPreview=
+ButtonPinPreview=17
 ButtonActionPreview=click
-ButtonPinLeft=
+ButtonPinLeft=27
 ButtonActionLeft=click
-ButtonPinRight=
+ButtonPinRight=22
 ButtonActionRight=click
-ButtonPinData=
+ButtonPinData=12
 ButtonActionData=click
-ButtonPinToneSelect=
+ButtonPinToneSelect=13
 ButtonActionToneSelect=click
-ButtonPinPatchPerform=
+ButtonPinPatchPerform=23
 ButtonActionPatchPerform=click
-ButtonPinEdit=
+ButtonPinEdit=24
 ButtonActionEdit=click
-ButtonPinSystem=
+ButtonPinSystem=5
 ButtonActionSystem=click
 ButtonPinRhythm=
 ButtonActionRhythm=
-ButtonPinUtility=
+ButtonPinUtility=6
 ButtonActionUtility=click
 ButtonPinMute=
 ButtonActionMute=
@@ -169,17 +169,29 @@ ButtonPinEnter=11
 ButtonActionEnter=click
 ```
 This section configures which pins are used for buttons, and which actions are triggered by which button actions (click, double-click, long-press). By default, the only button being used is the button that is built into the rotary encoder. Pins not used for buttons are set to `0` (disabled). `ButtonPinShortcut` defines the pin that is used for rotating the rotary encoder knob while the button is pressed. Probably you will want the button that is built into the rotary encoder to be used for shortcuts.
-# Timeouts in milliseconds for double click and long press
+
+### Timeouts
 ```
+#Timeouts in milliseconds for double click and long press
 DoubleClickTimeout=400
 LongPressTimeout=400
 ```
+Defines the timing for double-click and long-press actions. __NOTE:__ For logical reasons, `LongPressTimeout` cannot be lower than `DoubleClickTimeout` (if it is, then the higher value of the two will be used).
+
+### KY-040 Rotary Encoder
 ```
 # KY-040 Rotary Encoder
 EncoderEnabled=1
 EncoderPinClock=10
 EncoderPinData=9
 ```
+Configures the pinout for the optional KY-040 Rotary Encoder.
+
+* `EncoderEnabled` can be set to `0` if no encoder is attached.
+* `EncoderPinClock` sets the pin attached to one of the Rotary Encoder data pins ("clock" is a bit misleading but Rotary Encoders are labeled this way)
+* `EncoderPinData` sets the pin attached to the other of the Rotary Encoder data pins
+* `EncoderPinSwitch` sets the pin attached to the push button
+
 ```
 # Debug
 MIDIDumpEnabled=0
