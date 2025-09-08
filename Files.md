@@ -5,6 +5,11 @@ The ini file is used to adjust the parameters of the hardware and the synthesize
 Next, I will explain some settings of the ini file.
 
 ```
+MCUcycles =11
+```
+When synchronization between cores was conditional, this variable defined the average number of clock cycles required to execute a single MCU instruction. This didn’t always help, apparently because the number of cycles varied over time. Currently, it should not affect audio playback. However, if you experience audio clicks or distortion, you can try adjusting this value to between 8 and 12.
+
+```
 SoundDevice=i2s
 #SoundDevice=pwm
 #SoundDevice=hdmi
@@ -39,6 +44,7 @@ Configures MIDI settings.
 LCDEnabled=1
 ```
 If LCD present, set to 1, else 0
+
 ```
 # HD44780 LCD
 LCDPinEnable=17
@@ -85,7 +91,7 @@ Configures the optional SSD1306 and SSD1305 based OLED (may be 1309, but not tes
 * For a 128x32 display, set `LCDColumns=20` and `LCDRows=2`
 * For a 128x64 display, set `LCDColumns=20` and `LCDRows=4`
 
-The screen of the original synthesizer contains 24 characters in 2 lines. Therefore, when using a display with a width of 20 characters (usually HD44780, SSD1306/5), some characters will be cut off. Usually this concerns spaces and the last characters. Unfortunately, this is the only method to convert the image from the original synthesizer. Maybe using a large display such as ST7789 can fix the situation, but for now the display output will be like this.
+The screen of the original synthesizer contains 24 characters in 2 lines. Therefore, when using a display with a width of 20 characters (usually HD44780, SSD1306/5), some characters will be cut off or scrolled. Unfortunately, this is the only method to convert the image from the original synthesizer. Maybe using a large display such as ST7789 can fix the situation, but for now the display output will be like this.
 
 
 If you use **SSD1305** display, you must set 
@@ -193,7 +199,31 @@ Configures the pinout for the optional KY-040 Rotary Encoder.
 * `EncoderPinSwitch` sets the pin attached to the push button
 
 ```
-# Debug
-MIDIDumpEnabled=0
-ProfileEnabled=0
+# MIDI Button Navigation
+#  Specify MIDI CC to act as a button
+#  NB: Off < 64 < ON
+# CC channel: 0=OFF; 1-16 MIDI Ch; >16 Omni
+MIDIButtonCh=1
+# MIDI CC commands
+MIDIButtonPreview=46
+MIDIButtonLeft=47
+MIDIButtonRight=48
+MIDIButtonData=49
+MIDIButtonToneSelect=50
+MIDIButtonPatchPerform=51
+MIDIButtonEdit=52
+MIDIButtonSystem=53
+MIDIButtonRhythm=54
+MIDIButtonUtility=55
+MIDIButtonMute=56
+MIDIButtonMonitor=57
+MIDIButtonCompare=58
+MIDIButtonEnter=59
+MIDIButtonUp=60
+MIDIButtonDown=61
 ```
+It is possible to emulate any of the UI buttons over MIDI either using MIDI Control Change (CC) messages. This section configures which MIDI Control Change (CC) to listen to for each button action.
+
+NOTE: Need to set MIDIButtonCh=17 (Omni mode) if MiniDexed should react to these buttons when the MIDI controller is set to any MIDI channel. Also need to define the number of the Control Change message the respective button on the MIDI controller is sending.
+
+NOTE: The MIDI controller may need to be configured so that it does not "Toggle" but "Trigger/Release". Please refer to the documentation of your MIDI controller. (This has been tested on the Nektar Impact LX61+.)
