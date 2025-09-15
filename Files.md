@@ -93,6 +93,7 @@ Configures the optional SSD1306 and SSD1305 based OLED (may be 1309, but not tes
 * If you use a SSD1306/5 based OLED, set `SSD1306LCDI2CAddress` to the i2c address of the particular module, usually `0x3c`
 * For a 128x32 display, set LCDColumns=20; LCDRows=2 (scroll mode)
 * For a 128x64 display, set LCDColumns=20; LCDRows=4 (scroll mode)
+
 If you want view all JV880 display with small font, 
 * set LCDColumns=25; LCDRows=4 for 128x32 display
 * or set LCDColumns=25; LCDRows=8 for 128x64 display
