@@ -141,6 +141,13 @@ For a 240 pixel display without SmallFonts, the display will only support 15 col
 LCDColumns=15
 LCDRows=2
 ```
+For SSD1306/05 added experimental 5x8 font mode. If you need view full JV880 display without scroll, you can set for 128x32 displays:
+```
+LCDColumns=25
+LCDRows=4
+```
+And may be **LCDRows=8** (not tested) for 128x64 displays. It's **only for OLED SSD1306/5**! 
+
 ### Buttons
 ```
 # GPIO Button Navigation
