@@ -75,10 +75,13 @@ In this case, all other values in this section will be used.
 
 ### SSD1306/SSD1305 OLED displays
 ```
-# SSD1306 LCD
-# For a 128x32 display, set LCDColumns=20; LCDRows=2
-# For a 128x64 display, set LCDColumns=20; LCDRows=4
-# For a 128x64 SSD1305 set SSD1306LCDWidth=132 
+# SSD1306/SSD1305 LCD
+# For a 128x32 display, set LCDColumns=20; LCDRows=2 (scroll mode)
+# For a 128x64 display, set LCDColumns=20; LCDRows=4 (scroll mode)
+# For a any SSD1305 set SSD1306LCDWidth=132
+# If you want view all JV880 display with small font, 
+# set LCDColumns=25; LCDRows=4 for 128x32 display
+# or set LCDColumns=25; LCDRows=8 for 128x64 display
 SSD1306LCDI2CAddress=0x3c
 SSD1306LCDWidth=132
 SSD1306LCDHeight=32
@@ -88,10 +91,13 @@ SSD1306LCDMirror=0
 Configures the optional SSD1306 and SSD1305 based OLED (may be 1309, but not tested). 128x32 and 128x64 display modules with i2c can be used, but currently only 128x32 pixels are used for text mode; contributions to graphically display the selected alogrithm would be very welcome.
 
 * If you use a SSD1306/5 based OLED, set `SSD1306LCDI2CAddress` to the i2c address of the particular module, usually `0x3c`
-* For a 128x32 display, set `LCDColumns=20` and `LCDRows=2`
-* For a 128x64 display, set `LCDColumns=20` and `LCDRows=4`
+* For a 128x32 display, set LCDColumns=20; LCDRows=2 (scroll mode)
+* For a 128x64 display, set LCDColumns=20; LCDRows=4 (scroll mode)
+* If you want view all JV880 display with small font, 
+* set LCDColumns=25; LCDRows=4 for 128x32 display
+* or set LCDColumns=25; LCDRows=8 for 128x64 display
 
-The screen of the original synthesizer contains 24 characters in 2 lines. Therefore, when using a display with a width of 20 characters (usually HD44780, SSD1306/5), some characters will be cut off or scrolled. Unfortunately, this is the only method to convert the image from the original synthesizer. Maybe using a large display such as ST7789 can fix the situation, but for now the display output will be like this.
+The screen of the original synthesizer contains 24 characters in 2 lines. Therefore, when using a display with a width of 20 characters (usually HD44780, SSD1306/5), some characters will be scrolled. Unfortunately, this is the only method to convert the image from the original synthesizer. With new driver 5x8 you can see full JV880 image at OLED Displays SSD130x. You can select it with LCDColumns and LCDRows.
 
 
 If you use **SSD1305** display, you must set 
