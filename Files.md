@@ -6,7 +6,7 @@ Next, I will explain some settings of the ini file.
 
 ```
 # Mini-JV880 engine instruction lenght
-# Depends used RPI model (CPU, FREQ), Audio Samplerate
+# Depends used RPI model (CPU, FREQ)
 # Bigger - slower, Less - faster
 # Zero 2w = 12
 # RPI3 = 10
