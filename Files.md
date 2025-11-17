@@ -5,9 +5,16 @@ The ini file is used to adjust the parameters of the hardware and the synthesize
 Next, I will explain some settings of the ini file.
 
 ```
-MCUcycles =11
+# Mini-JV880 engine instruction lenght
+# Depends used RPI model (CPU, FREQ), Audio Samplerate
+# Bigger - slower, Less - faster
+# Zero 2w = 12
+# RPI3 = 10
+# RPI4 = 8
+# RPI5 = 5
+MCUcycles =12
 ```
-When synchronization between cores was conditional, this variable defined the average number of clock cycles required to execute a single MCU instruction. This didn’t always help, apparently because the number of cycles varied over time. Currently, it should not affect audio playback. However, if you experience audio clicks or distortion, you can try adjusting this value to between 8 and 12.
+Average execution time of one instruction on the MСU CPU. Dependent on the RPi platform used. The figures are calculated based on clock frequencies and performance. This parameter is currently being tested and therefore requires a test report. This parameter can also be used to speed up or slow down the emulator. Theoretically, within small limits, this shouldn't affect sound quality.
 
 ```
 SoundDevice=i2s
