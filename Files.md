@@ -27,7 +27,7 @@ Configures the sound device.
 ```
 SampleRate=32000
 ```
-* `SampleRate` is best left at its default. Do not change it, because samplerate is set at the hardware level in the original Mini-JV880 synthesizer. Maybe in the future, oversampling will be done, and this parameter will be changed.
+* `SampleRate` is best left at its default. Do not change it, because samplerate is set at the hardware level in the original Mini-JV880 synthesizer. From version 1.1.0 where turned on internal resampler, samplerate fixed to 64000. You can set it to 32000 but sound will octave lower. You can set any value, but the note frequency will depend on it. The correct value is 64000 and its multiples. I decided not to implement an additional resampler at 44.1 or 48 kHz because it would degrade the sound quality. Just compare VirtualJV with this emulator.
 ```
 #ChunkSize=256
 DACI2CAddress=0
