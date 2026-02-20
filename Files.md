@@ -29,7 +29,7 @@ SampleRate=32000
 ```
 * `SampleRate` is best left at its default. Do not change it, because samplerate is set at the hardware level in the original Mini-JV880 synthesizer. From version 1.1.0 where turned on internal resampler, samplerate fixed to 64000. You can set it to 32000 but sound will octave lower. You can set any value, but the note frequency will depend on it. The correct value is 64000 and its multiples. I decided not to implement an additional resampler at 44.1 or 48 kHz because it would degrade the sound quality. Just compare VirtualJV with this emulator.
 ```
-#ChunkSize=256
+ChunkSize=256
 DACI2CAddress=0
 ChannelsSwapped=0
 ```
@@ -194,8 +194,11 @@ ButtonPinCompare=
 ButtonActionCompare=
 ButtonPinEnter=11
 ButtonActionEnter=click
+ButtonPinSaveNVRAM=12
+ButtonActionSaveNVRAM=longpress
 ```
-This section configures which pins are used for buttons, and which actions are triggered by which button actions (click, double-click, long-press). By default, the only button being used is the button that is built into the rotary encoder. Pins not used for buttons are set to `0` (disabled). `ButtonPinShortcut` defines the pin that is used for rotating the rotary encoder knob while the button is pressed. Probably you will want the button that is built into the rotary encoder to be used for shortcuts.
+This section configures which pins are used for buttons, and which actions are triggered by which button actions (click, double-click, long-press). By default, the only button being used is the button that is built into the rotary encoder. Pins not used for buttons are set to `0` (disabled). `ButtonPinShortcut` defines the pin that is used for rotating the rotary encoder knob while the button is pressed. Probably you will want the button that is built into the rotary encoder to be used for shortcuts. 
+Button `ButtonPinSaveNVRAM` saves current NVRAM content to incremental file in folder "nvram".
 
 ### Timeouts
 ```
@@ -242,9 +245,160 @@ MIDIButtonCompare=58
 MIDIButtonEnter=59
 MIDIButtonUp=60
 MIDIButtonDown=61
+MIDISaveNVRAM=56
 ```
 It is possible to emulate any of the UI buttons over MIDI either using MIDI Control Change (CC) messages. This section configures which MIDI Control Change (CC) to listen to for each button action.
 
 NOTE: Need to set MIDIButtonCh=17 (Omni mode) if Mini-JV880pi should react to these buttons when the MIDI controller is set to any MIDI channel. Also need to define the number of the Control Change message the respective button on the MIDI controller is sending.
 
 NOTE: The MIDI controller may need to be configured so that it does not "Toggle" but "Trigger/Release". Please refer to the documentation of your MIDI controller. (This has been tested on the Nektar Impact LX61+.)
+
+# Network
+NetworkEnabled=0
+NetworkDHCP=1
+# NetworkType ( wlan ; ethernet )
+NetworkType=wlan
+NetworkHostname=MiniDexed
+NetworkIPAddress=0
+NetworkSubnetMask=0
+NetworkDefaultGateway=0
+NetworkDNSServer=0
+NetworkFTPEnabled=0
+NetworkSyslogEnabled=0
+NetworkSyslogServerIPAddress=0
+UDPMIDIEnabled=0
+# Destination address for udp midi data. 0.0.0.0 disables transmit.
+UDPMIDIIPAddress=0.0.0.0
+```
+
+Set `NetworkEnabled` to `1` if you would like to activate any networking functionality.
+
+Set `NetworkType` to either `wlan` for WLAN or `ethernet` for wired LAN.
+
+The default configuration attempts to get an IP address and DNS server from your network via DHCP. If you prefer to use a static IP address, you can edit the values for `NetworkIPAddress`, `NetworkSubnetMask`, `NetworkDefaultGateway`, and `NetworkDNSServer` accordingly.
+
+__NOTE:__ If you have more than one MiniDexed device on the same network, you need to change the value for `NetworkHostname` to unique values in order to distinguish between them.
+
+In the file `wpa_supplicant.conf`, edit the configuration:
+
+```
+#
+# wpa_supplicant.conf
+#
+
+#country=DE
+
+network={
+	ssid="my-ssid"
+	psk="my-password"
+	proto=WPA2
+	key_mgmt=WPA-PSK
+}
+```
+
+Uncomment the line `country=` and set the correct [country code for your location](https://en.wikipedia.org/wiki/ISO_3166-1_alpha-2#Officially_assigned_code_elements). Replace `my-ssid` with the SSID of your WLAN and replace `my-password` with the password of your WLAN.
+
+__NOTE:__ Failure to set the correct country code may result in inability to connect to certain WLANs, especially 5 GHz access points.
+
+__NOTE:__ ⚠️ This is very insecure and should only be used in your private network in which you are the only user. Currently anyone on your network can access your MiniDexed device. Furthermore, anyone with physical access to the microSD card in your Raspberry Pi can read the WLAN password in clear text.
+
+If the network configuration is working, Mini-JV880pi should show the IP address assigned to it via DHCP when booted:
+
+![image](https://github.com/user-attachments/assets/c223a197-c613-4765-8277-ec96bfd5a89a)
+
+You will need this IP address to connect to MiniDexed over the network.
+
+## rtpMIDI
+
+rtpMIDI (also known as  "AppleMIDI") allows you to send MIDI data from a host computer to Mini-JV880pi.
+The data is sent using UDP but this is separate from the "UDP MIDI" functionality Mini-JV880pi also supports (see below).
+
+### Windows
+
+RTP-MIDI on Windows 11 using loopMIDI and rtpMIDI works very nicely as described [here](https://github.com/dwhinham/mt32-pi/wiki/Networking%3A-RTP-MIDI-%28AppleMIDI%29#windows). Playing MIDI from REAPER to Mini-JV880pi over the network.
+
+![image](https://github.com/user-attachments/assets/9b6555d5-a987-4b4e-86d0-dd18e21ead58)
+
+### macOS
+
+* Open __Audio MIDI Setup__
+* In the __MIDI Studio__ window, double-click __Network__
+* In the __MIDI Network Setup__ window, __MiniDexed__ will appear after a while in "Directory". Set it up like below.
+
+![mac](https://github.com/user-attachments/assets/cd7df89f-0ba2-4a90-a456-31ca87e14db4)
+
+Tested with Logic Pro 9.1.8 on Mac OS X 10.6.8. Unfortunately GarageBand does not support sending MIDI data to external MIDI devices.
+
+__NOTE:__ If DNS-SD service discovery a.k.a. "Bonjour", "Zeroconf" is not available on your machine, you will need to enter the IP address of your MiniDexed device manually by clicking "+" under "Directory".
+
+### Linux
+
+[rtpmidid](https://github.com/davidmoreno/rtpmidid) works using both auto discovery and fixed connections in /etc/rtpmidid/default.ini.
+Use aconnect or equivalent gui tools to route midi data. 
+For example to forward from the kernel Through device to Mini-JV880pi on rtpmidid:
+```me@linux:~$ aconnect 14:0 128:4```
+
+Here's an example output from aconect -l with vmpk sending to linux thru device which is then connected to Mini-JV880pi:
+```
+me@linux:~$ aconnect -l
+client 0: 'System' [type=kernel]
+    0 'Timer           '
+        Connecting To: 145:0
+    1 'Announce        '
+        Connecting To: 145:0, 128:3
+client 14: 'Midi Through' [type=kernel]
+    0 'Midi Through Port-0'
+        Connecting To: 128:4
+        Connected From: 130:0
+client 128: 'rtpmidid' [type=user,pid=1404460]
+    0 'Network Export  '
+    1 'yamahapi        '
+    2 'wifimidi        '
+    4 'Mini-JV880pi   '
+        Connected From: 14:0
+client 129: 'MIDI In' [type=user,pid=1247728]
+    0 'in              '
+client 130: 'MIDI Out' [type=user,pid=1247728]
+    0 'out             '
+        Connecting To: 14:0
+client 145: 'PipeWire-System' [type=user,pid=3114]
+    0 'input           '
+        Connected From: 0:1, 0:0
+client 146: 'PipeWire-RT-Event' [type=user,pid=3114]
+    0 'input  
+```
+
+## UDP MIDI
+
+Like rtpMIDI, UDP MIDI also allows you to send and receive MIDI data with a host computer to Mini-JV880pi.
+
+It listens on udp port 1999 and transmits to udp port 1999
+
+There are 2 configuration settings in minidexed.init:
+```
+# Allow send and receive of udp midi on port 1999
+UDPMIDIEnabled=0
+# Destination address for udp midi data. 0.0.0.0 disables transmit.
+UDPMIDIIPAddress=0.0.0.0
+```
+
+This can be used in conjunction with the [MIDI Button Navigation](https://github.com/probonopd/MiniDexed/wiki/Files#midi-button-navigation) functionality to simulate keys being pressed on the MiniDexed device (which is neat for e.g., test automation):
+
+```
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+
+"""
+Send MIDI messages to Mini-JV880pi to navigate the menu.
+This script is useful to automate operating the Mini-JV880pi menu, e.g., for test automation.
+"""
+
+import sys
+import socket
+import time
+
+server_address = "minijv880.local"
+
+# This may require Apple Bonjour on Windows or Avahi on Linux to be installed to resolve the hostname
+ip_address = socket.gethostbyname(server_address)
+
