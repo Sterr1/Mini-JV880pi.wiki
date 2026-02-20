@@ -253,6 +253,7 @@ NOTE: Need to set MIDIButtonCh=17 (Omni mode) if Mini-JV880pi should react to th
 
 NOTE: The MIDI controller may need to be configured so that it does not "Toggle" but "Trigger/Release". Please refer to the documentation of your MIDI controller. (This has been tested on the Nektar Impact LX61+.)
 
+```
 # Network
 NetworkEnabled=0
 NetworkDHCP=1
