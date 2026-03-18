@@ -1,6 +1,6 @@
 # minijv880.ini
 
-The ini file is used to adjust the parameters of the hardware and the synthesizer as a whole. Basically, the settings of the main parameters such as the display and sound are the same as in [MiniDexed](https://github.com/probonopd/MiniDexed/wiki/Files#minidexedini). The button settings are of course different, as the Mini-JV880pi uses a lot of buttons in the original version.
+The ini file is used to adjust the parameters of the hardware and the synthesizer as a whole. Basically, the settings of the main parameters such as the display and sound are the same as in [MiniDexed](https://github.com/probonopd/MiniDexed/wiki/Files#minidexedini). Some settings and button settings are of course different, as the Mini-JV880pi uses a lot of buttons in the original version. For convenient configuration, you can use [minijv880-configurator.html](https://github.com/Sterr1/Mini-JV880pi/blob/main/src/minijv880-configurator.html), which comes with the release. There, all this can be configured visually and without problems.
 
 Next, I will explain some settings of the ini file.
 
@@ -17,6 +17,31 @@ MCUcycles =12
 Average execution time of one instruction on the MСU CPU. Dependent on the RPi platform used. The figures are calculated based on clock frequencies and performance. This parameter is currently being tested and therefore requires a test report. This parameter can also be used to speed up or slow down the emulator. Theoretically, within small limits, this shouldn't affect sound quality.
 
 ```
+# Load Expanded ROM at start
+# 1 SR-JV80-01 Pop - CS 0x3F1CF705.bin
+# 2 SR-JV80-02 Orchestral - CS 0x3F0E09E2.BIN
+# 3 SR-JV80-03 Piano - CS 0x3F8DB303.bin
+# 4 SR-JV80-04 Vintage Synth - CS 0x3E23B90C.BIN
+# 5 SR-JV80-05 World - CS 0x3E8E8A0D.bin
+# 6 SR-JV80-06 Dance - CS 0x3EC462E0.bin
+# 7 SR-JV80-07 Super Sound Set - CS 0x3F1EE208.bin
+# 8 SR-JV80-08 Keyboards of the 60s and 70s - CS 0x3F1E3F0A.BIN
+# 9 SR-JV80-09 Session - CS 0x3F381791.BIN
+# 10 SR-JV80-10 Bass & Drum - CS 0x3D83D02A.BIN
+# 11 SR-JV80-11 Techno - CS 0x3F046250.bin
+# 12 SR-JV80-12 HipHop - CS 0x3EA08A19.BIN
+# 13 SR-JV80-13 Vocal - CS 0x3ECE78AA.bin
+# 14 SR-JV80-14 Asia - CS 0x3C8A1582.bin
+# 15 SR-JV80-15 Special FX - CS 0x3F591CE4.bin
+# 16 SR-JV80-16 Orchestral II - CS 0x3F35B03B.bin
+# 17 SR-JV80-17 Country - CS 0x3ED75089.bin
+# 18 SR-JV80-18 Latin - CS 0x3EA51033.BIN
+# 19 SR-JV80-19 House - CS 0x3E330C41.BIN
+ExpRom=0 # if 0 Expanded rom not loaded
+```
+If you want, you can load any one of the modules in the list into the Expanded ROM slot at startup. It will be accessed from the synthesizer's Utility menu. The modules must be located on the SD card in the roms folder. You can download it [here](https://drive.google.com/drive/folders/1QSKLarGJKSNhTMIEgeYqedLQsc0p9LxM). Pass is "jv880pi".
+
+```
 SoundDevice=i2s
 #SoundDevice=pwm
 #SoundDevice=hdmi
@@ -25,7 +50,7 @@ Configures the sound device.
 
 * `SoundDevice` can be `pwm` (headphone jack, default, worst quality), `hdmi` (HDMI output, better quality), or `i2s` (i2s DAC, best quality). You need to choose the one that matches your hardware setup.
 ```
-SampleRate=32000
+SampleRate=64000
 ```
 * `SampleRate` is best left at its default. Do not change it, because samplerate is set at the hardware level in the original Mini-JV880 synthesizer. From version 1.1.0 where turned on internal resampler, samplerate fixed to 64000. You can set it to 32000 but sound will octave lower. You can set any value, but the note frequency will depend on it. The correct value is 64000 and its multiples. I decided not to implement an additional resampler at 44.1 or 48 kHz because it would degrade the sound quality. Just compare VirtualJV with this emulator.
 ```
@@ -33,7 +58,7 @@ ChunkSize=256
 DACI2CAddress=0
 ChannelsSwapped=0
 ```
-* `ChunkSize` is best left at its default
+* `ChunkSize` is best left at its default, but if you have any sound problems, you can change it multiple (512, 1024 e.t.c.). Every 256 bytes add 4 ms letency.
 * `DACI2CAddress` can be `0` or the i2c address of your i2s DAC (some DACs are using i2c in addition to i2s for control). Leaving it at `0` will try to autodetect well-known DACs. Note that when entering an i2c address, you can use a decimal number or a hexadecimal number prefixed with `0x`
 * `ChannelsSwapped` can be set to `1` if you encounter the left and right stereo channel being swapped. Some hardware is (wrongly) swapping stereo channels
 
@@ -194,10 +219,15 @@ ButtonPinCompare=
 ButtonActionCompare=
 ButtonPinEnter=11
 ButtonActionEnter=click
+ButtonPinUp=
+ButtonActionUp=
+ButtonPinDown=
+ButtonActionDown=
 ButtonPinSaveNVRAM=12
 ButtonActionSaveNVRAM=longpress
 ```
-This section configures which pins are used for buttons, and which actions are triggered by which button actions (click, double-click, long-press). By default, the only button being used is the button that is built into the rotary encoder. Pins not used for buttons are set to `0` (disabled). `ButtonPinShortcut` defines the pin that is used for rotating the rotary encoder knob while the button is pressed. Probably you will want the button that is built into the rotary encoder to be used for shortcuts. 
+This section configures which pins are used for buttons, and which actions are triggered by which button actions (click, double-click, long-press). By default, the only button being used is the button that is built into the rotary encoder. Pins not used for buttons are set to `0` (disabled). `ButtonPinShortcut` defines the pin that is used for rotating the rotary encoder knob while the button is pressed. Probably you will want the button that is built into the rotary encoder to be used for shortcuts.
+Buttons `ButtonPinUp` and `ButtonPinDown` repeat encoder rotation, if you haven't encoder. 
 Button `ButtonPinSaveNVRAM` saves current NVRAM content to incremental file in folder "nvram".
 
 ### Timeouts
@@ -221,6 +251,18 @@ Configures the pinout for the optional KY-040 Rotary Encoder.
 * `EncoderPinClock` sets the pin attached to one of the Rotary Encoder data pins ("clock" is a bit misleading but Rotary Encoders are labeled this way)
 * `EncoderPinData` sets the pin attached to the other of the Rotary Encoder data pins
 * `EncoderPinSwitch` sets the pin attached to the push button
+
+```
+# MIDI Encoder Enabled
+MIDIEncoder=1
+MIDIEncoderCC=62
+# Relative encoder command if 0 mean <64
+# if not 0 mean >64
+MIDIEncoderUp=1
+MIDIEncoderDown=0
+```
+MIDI encoder. You can use MIDI encoder if your hardware can emulate this. You must send MIDI CC message with value  < 64 to rotate in one direction and > 64 in another. One CС message = one rotation click.
+
 
 ```
 # MIDI Button Navigation
@@ -259,7 +301,7 @@ NetworkEnabled=0
 NetworkDHCP=1
 # NetworkType ( wlan ; ethernet )
 NetworkType=wlan
-NetworkHostname=MiniDexed
+NetworkHostname=Mini-JV880pi
 NetworkIPAddress=0
 NetworkSubnetMask=0
 NetworkDefaultGateway=0
@@ -278,7 +320,7 @@ Set `NetworkType` to either `wlan` for WLAN or `ethernet` for wired LAN.
 
 The default configuration attempts to get an IP address and DNS server from your network via DHCP. If you prefer to use a static IP address, you can edit the values for `NetworkIPAddress`, `NetworkSubnetMask`, `NetworkDefaultGateway`, and `NetworkDNSServer` accordingly.
 
-__NOTE:__ If you have more than one MiniDexed device on the same network, you need to change the value for `NetworkHostname` to unique values in order to distinguish between them.
+__NOTE:__ If you have more than one Mini-JV880pi device on the same network, you need to change the value for `NetworkHostname` to unique values in order to distinguish between them.
 
 In the file `wpa_supplicant.conf`, edit the configuration:
 
@@ -322,13 +364,13 @@ RTP-MIDI on Windows 11 using loopMIDI and rtpMIDI works very nicely as described
 
 * Open __Audio MIDI Setup__
 * In the __MIDI Studio__ window, double-click __Network__
-* In the __MIDI Network Setup__ window, __MiniDexed__ will appear after a while in "Directory". Set it up like below.
+* In the __MIDI Network Setup__ window, __Mini-JV880pi__ will appear after a while in "Directory". Set it up like below.
 
 ![mac](https://github.com/user-attachments/assets/cd7df89f-0ba2-4a90-a456-31ca87e14db4)
 
 Tested with Logic Pro 9.1.8 on Mac OS X 10.6.8. Unfortunately GarageBand does not support sending MIDI data to external MIDI devices.
 
-__NOTE:__ If DNS-SD service discovery a.k.a. "Bonjour", "Zeroconf" is not available on your machine, you will need to enter the IP address of your MiniDexed device manually by clicking "+" under "Directory".
+__NOTE:__ If DNS-SD service discovery a.k.a. "Bonjour", "Zeroconf" is not available on your machine, you will need to enter the IP address of your Mini-JV880pi device manually by clicking "+" under "Directory".
 
 ### Linux
 
@@ -373,7 +415,7 @@ Like rtpMIDI, UDP MIDI also allows you to send and receive MIDI data with a host
 
 It listens on udp port 1999 and transmits to udp port 1999
 
-There are 2 configuration settings in minidexed.init:
+There are 2 configuration settings in minijv880.init:
 ```
 # Allow send and receive of udp midi on port 1999
 UDPMIDIEnabled=0
@@ -381,7 +423,7 @@ UDPMIDIEnabled=0
 UDPMIDIIPAddress=0.0.0.0
 ```
 
-This can be used in conjunction with the [MIDI Button Navigation](https://github.com/probonopd/MiniDexed/wiki/Files#midi-button-navigation) functionality to simulate keys being pressed on the MiniDexed device (which is neat for e.g., test automation):
+This can be used in conjunction with the `MIDI Button Navigation` functionality to simulate keys being pressed on the Mini-JV880pi device (which is neat for e.g., test automation):
 
 ```
 #!/usr/bin/env python3
