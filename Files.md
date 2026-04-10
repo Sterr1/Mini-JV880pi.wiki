@@ -313,6 +313,7 @@ UDPMIDIEnabled=0
 # Destination address for udp midi data. 0.0.0.0 disables transmit.
 UDPMIDIIPAddress=0.0.0.0
 ```
+FTP username and password is "admin"
 
 Set `NetworkEnabled` to `1` if you would like to activate any networking functionality.
 
